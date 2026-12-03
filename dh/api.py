@@ -75,6 +75,7 @@ def refresh_spec() -> int:
     with urllib.request.urlopen(req, timeout=30) as r:
         data = r.read()
     json.loads(data)  # validate before overwriting
+    config.SPEC_PATH.parent.mkdir(parents=True, exist_ok=True)
     config.SPEC_PATH.write_bytes(data)
     return len(operations(json.loads(data)))
 

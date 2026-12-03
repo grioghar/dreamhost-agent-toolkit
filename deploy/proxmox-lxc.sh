@@ -41,7 +41,7 @@ fi
 pct status "$VMID" | grep -q running || pct start "$VMID"
 for _ in $(seq 30); do pct exec "$VMID" -- getent hosts deb.debian.org >/dev/null 2>&1 && break; sleep 2; done
 
-pct exec "$VMID" -- env REPO="$REPO" AUTHORIZED_KEY="${AUTHORIZED_KEY:-}" bash -euo pipefail -c '
+pct exec "$VMID" -- env LC_ALL=C.UTF-8 LANG=C.UTF-8 REPO="$REPO" AUTHORIZED_KEY="${AUTHORIZED_KEY:-}" bash -euo pipefail -c '
 export DEBIAN_FRONTEND=noninteractive
 apt-get -qq update
 apt-get -qq install -y python3 openssh-client openssh-server rsync git ca-certificates >/dev/null
