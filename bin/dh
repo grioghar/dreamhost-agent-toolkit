@@ -1,0 +1,4 @@
+#!/bin/sh
+# DreamHost toolkit entry point. Symlink onto PATH: ln -s "$PWD/bin/dh" ~/.local/bin/dh
+ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m dh "$@"

@@ -1,0 +1,8 @@
+state/
+spec/*.json
+__pycache__/
+*.pyc
+.env
+.mcp.json
+.mcp.json.local-old
+*.local.md

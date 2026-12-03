@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "dreamhost": {
+      "command": "ssh",
+      "args": ["-T", "dreamhost-agent", "/opt/dreamhost/bin/dh-mcp"]
+    },
+    "dreamhost-local": {
+      "command": "/path/to/dreamhost-agent-toolkit/bin/dh-mcp"
+    }
+  }
+}

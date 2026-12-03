@@ -1,0 +1,4 @@
+#!/bin/sh
+# MCP stdio server entry point.
+ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m dh.mcp_server
