@@ -1,0 +1,38 @@
+#!/bin/sh
+# Pull a classic WordPress site's DB and wp-content from a DreamHost user that may be SFTP-only.
+#   dh-wp-pull <user-alias> <site-dir> [<shell-alias>]
+# The user alias only needs key-based SFTP. wp-config.php is fetched to a 0600 temp file, its DB
+# creds are sent on stdin to <shell-alias> (any shell user on DreamHost; default $DH_SHELL_HOST),
+# which runs mysqldump with the password in its environment. Nothing is printed or written on
+# DreamHost. Output: $STATE/backups/<user-alias>/{db/<site>-<ts>.sql.gz,files/<site>/wp-content}
+set -eu
+alias=$1; site=$2; shell=${3:-${DH_SHELL_HOST:?set DH_SHELL_HOST or pass a shell alias}}
+STATE=${DREAMHOST_STATE_DIR:-$(dirname "$0")/../state}
+name=$(printf %s "$site" | tr / _)
+out="$STATE/backups/$alias"; mkdir -p "$out/db" "$out/files/$name"
+tmp=$(mktemp -d); chmod 700 "$tmp"; trap 'rm -rf "$tmp"' EXIT
+SFTP="sftp -q -o BatchMode=yes -o ConnectTimeout=15"
+echo "get $site/wp-config.php $tmp/wp-config.php" | $SFTP -b - "$alias" >/dev/null
+python3 - "$tmp/wp-config.php" > "$tmp/creds" <<'PY'
+import json, re, sys
+s = open(sys.argv[1], errors="replace").read()
+def g(k):
+    m = re.search(r"define\(\s*['\"]%s['\"]\s*,\s*(['\"])(.*?)\1\s*\)" % k, s)
+    if not m: sys.exit("missing %s in wp-config.php" % k)
+    return m.group(2)
+pre = re.search(r"\$table_prefix\s*=\s*['\"]([^'\"]+)", s)
+print(json.dumps({"h": g("DB_HOST"), "u": g("DB_USER"), "p": g("DB_PASSWORD"), "d": g("DB_NAME"),
+                  "prefix": pre.group(1) if pre else "wp_"}))
+PY
+REMOTE='import json,os,subprocess,sys
+c=json.loads(sys.stdin.readline())
+e=dict(os.environ,MYSQL_PWD=c["p"])
+a=subprocess.Popen(["mysqldump","--single-transaction","--no-tablespaces","-h",c["h"],"-u",c["u"],c["d"]],stdout=subprocess.PIPE,env=e,stdin=subprocess.DEVNULL)
+b=subprocess.Popen(["gzip","-c"],stdin=a.stdout);a.stdout.close();b.wait();sys.exit(a.wait() or b.returncode)'
+f="$out/db/$name-$(date +%Y%m%d-%H%M%S).sql.gz"
+if ! ssh -o BatchMode=yes "$shell" "python3 -c '$REMOTE'" < "$tmp/creds" > "$f"; then
+  rm -f "$f"; echo "DB dump failed: $alias $site" >&2; exit 1
+fi
+echo "db: $f ($(du -h "$f" | cut -f1)) prefix=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["prefix"])' "$tmp/creds") name=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["d"])' "$tmp/creds")"
+echo "get -r $site/wp-content $out/files/$name/" | $SFTP -b - "$alias" >/dev/null
+echo "files: $out/files/$name/wp-content ($(du -sh "$out/files/$name/wp-content" | cut -f1))"

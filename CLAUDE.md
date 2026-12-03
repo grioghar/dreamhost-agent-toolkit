@@ -17,6 +17,7 @@ Don't hand-roll API calls or SSH sessions elsewhere.
 | Files, sites on disk, WordPress, git, cron | SSH | `dh ssh run <host> '<cmd>'` · `dh_ssh_run` |
 | MySQL data (query, dump) | SSH | `dh db query/dump <host> <site-dir>` (WordPress sites; creds read on the server from wp-config.php, or `.env` for Bedrock) |
 | Backups to this Mac | SSH | `dh backup <host>` (rsync pull), `dh db dump` |
+| WordPress on an SFTP-only user | SFTP + SSH | `bin/dh-wp-pull <sftp-alias> <site-dir> [<shell-alias>]` (DB via a Shell user, files via SFTP) |
 | **Create/delete mailboxes, forwards, email filters** | Panel only | panel.dreamhost.com → Mail. Not in the API. |
 | **Add/remove domains, hosting, SSL, create MySQL DBs/users, create shell users** | Panel only | Not in the API. Drive the panel in the browser with the user watching. |
 

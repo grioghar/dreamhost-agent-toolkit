@@ -20,7 +20,13 @@ The panel has no "add SSH key" form. Use the web File Manager, which signs in fo
    `chmod 700 ~/.ssh; chmod 600 ~/.ssh/authorized_keys`
    (the File Manager creates 755/644, which sshd accepts; 700/600 is tidier).
 
-The user type must be **Shell**, not SFTP-only.
+For **SFTP-only** users the same key works for key-based `sftp` (no need to switch them to Shell); `dh ssh run`
+needs a Shell user. `bin/dh-wp-pull` uses this to back up a WordPress site from an SFTP-only user: it reads
+`wp-config.php` over SFTP and runs `mysqldump` on any Shell user (DB hosts are reachable from every shell host).
+
+File Manager quirks: the first click after it opens only focuses the window, so click an empty area before the
+toolbar's New (third icon). In the New Folder / New File dialog, type the name followed by Enter; the OK button
+sometimes doesn't register. A new file opens straight in the editor.
 
 ## Get a MySQL database and user without anyone typing a password
 
