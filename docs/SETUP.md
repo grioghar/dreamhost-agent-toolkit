@@ -56,7 +56,8 @@ DNS servers, template, repo URL). Then:
 1. Add the public key it prints to each DreamHost shell user (step 2 above).
 2. Put the `Host` blocks in `/home/dh/.ssh/config` inside the container.
 3. Store the API key inside the container:
-   `pct exec $VMID -- su dh -c 'install -m 600 /dev/stdin /etc/dreamhost/api-key'`
+   `pct exec $VMID -- sh -c 'umask 077; cat > /etc/dreamhost/api-key && chown dh:dh /etc/dreamhost/api-key'` (paste, Enter, Ctrl-D).
+   Don't use `su dh -c` here: `dh` can't read root's terminal, so the paste fails.
 4. `pct exec $VMID -- su - dh -c 'dh inventory'`
 
 ## 4. Wiring agents to it (MCP)

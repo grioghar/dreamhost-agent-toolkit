@@ -70,4 +70,5 @@ echo "Done. CT $VMID is ready. Next steps (see docs/SETUP.md):"
 echo "  1. Add this public key to each DreamHost shell user's ~/.ssh/authorized_keys:"
 pct exec "$VMID" -- cat /home/dh/.ssh/id_ed25519.pub | sed 's/^/       /'
 echo "  2. Add a Host block per shell user to /home/dh/.ssh/config inside the CT."
-echo "  3. Store the API key:  pct exec $VMID -- su dh -c 'install -m 600 /dev/stdin /etc/dreamhost/api-key'"
+echo "  3. Store the API key (paste it, Enter, Ctrl-D):"
+echo "       pct exec $VMID -- sh -c 'umask 077; cat > /etc/dreamhost/api-key && chown dh:dh /etc/dreamhost/api-key'"
