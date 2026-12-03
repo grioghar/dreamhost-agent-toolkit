@@ -20,6 +20,9 @@ Don't hand-roll API calls or SSH sessions elsewhere.
 | **Create/delete mailboxes, forwards, email filters** | Panel only | panel.dreamhost.com → Mail. Not in the API. |
 | **Add/remove domains, hosting, SSL, create MySQL DBs/users, create shell users** | Panel only | Not in the API. Drive the panel in the browser with the user watching. |
 
+Step-by-step panel recipes (SSH key without a password, DB without typing a password, web directory,
+deletes, browser caveats): `docs/PANEL.md`.
+
 Full account picture: `dh inventory` → `state/inventory-latest.json` (API + DNS + every shell
 user's dirs, WordPress installs, DB names, disk, crontab).
 
