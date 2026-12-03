@@ -44,7 +44,7 @@ for _ in $(seq 30); do pct exec "$VMID" -- getent hosts deb.debian.org >/dev/nul
 pct exec "$VMID" -- env LC_ALL=C.UTF-8 LANG=C.UTF-8 REPO="$REPO" AUTHORIZED_KEY="${AUTHORIZED_KEY:-}" bash -euo pipefail -c '
 export DEBIAN_FRONTEND=noninteractive
 apt-get -qq update
-apt-get -qq install -y python3 openssh-client openssh-server rsync git ca-certificates >/dev/null
+apt-get -qq install -y python3 openssh-client openssh-server rsync git ca-certificates cron >/dev/null
 id dh >/dev/null 2>&1 || useradd -m -s /bin/bash dh
 install -d -o dh -g dh -m 700 /etc/dreamhost /var/lib/dreamhost /home/dh/.ssh
 if [ -d /opt/dreamhost/.git ]; then su dh -c "git -C /opt/dreamhost pull -q --ff-only"

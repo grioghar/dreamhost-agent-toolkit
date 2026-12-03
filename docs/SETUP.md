@@ -88,3 +88,26 @@ stdio command works the same way.
 | `DREAMHOST_API_KEY_FILE` | `/etc/dreamhost/api-key` | Key file (must be 0600) |
 | `DREAMHOST_STATE_DIR` | `<repo>/state` | Inventories, DNS snapshots, backups, audit log |
 | `DREAMHOST_API_BASE` | `https://api.dreamhost.com` | For testing against a mock |
+
+## Nightly pull backups (optional)
+
+`bin/dh-backup-nightly` pulls each listed shell user's home (rsync mirror, minus `logs/`) and, if a
+site directory is given, a `mysqldump` of that site's DB (creds read on the server from
+`wp-config.php` or a Bedrock `.env`). DB dumps older than `KEEP_DAYS` (default 14) are pruned.
+
+```bash
+# inside the CT, as root
+printf 'dreamhost-mysite example.com\n' > /etc/dreamhost/backup-sites
+cat > /etc/cron.d/dreamhost-backup <<'CRON'
+DREAMHOST_STATE_DIR=/var/lib/dreamhost
+17 10 * * * dh /opt/dreamhost/bin/dh-backup-nightly >> /var/lib/dreamhost/backup.log 2>&1
+CRON
+```
+
+To keep backups off the CT's root disk, bind-mount a host directory over
+`/var/lib/dreamhost/backups` (on the Proxmox host; uid 1000 in an unprivileged CT is 101000 on the host):
+
+```bash
+install -d -m 750 -o 101000 -g 101000 /mnt/backups/dreamhost
+pct set $VMID -mp0 /mnt/backups/dreamhost,mp=/var/lib/dreamhost/backups,backup=0
+```
