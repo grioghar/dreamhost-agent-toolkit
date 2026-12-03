@@ -47,8 +47,8 @@ apt-get -qq update
 apt-get -qq install -y python3 openssh-client openssh-server rsync git ca-certificates >/dev/null
 id dh >/dev/null 2>&1 || useradd -m -s /bin/bash dh
 install -d -o dh -g dh -m 700 /etc/dreamhost /var/lib/dreamhost /home/dh/.ssh
-if [ -d /opt/dreamhost/.git ]; then git -C /opt/dreamhost pull -q --ff-only; else git clone -q "$REPO" /opt/dreamhost; fi
-chown -R dh:dh /opt/dreamhost
+if [ -d /opt/dreamhost/.git ]; then su dh -c "git -C /opt/dreamhost pull -q --ff-only"
+else install -d -o dh -g dh /opt/dreamhost && su dh -c "git clone -q $REPO /opt/dreamhost"; fi
 ln -sf /opt/dreamhost/bin/dh /usr/local/bin/dh
 ln -sf /opt/dreamhost/bin/dh-mcp /usr/local/bin/dh-mcp
 cat >/etc/profile.d/dreamhost.sh <<EOF
