@@ -29,7 +29,7 @@ Full capability map: [docs/API.md](docs/API.md).
   DNS writes snapshot the zone first; API writes are appended to an audit log.
 - **Handles the API's rules for you:** bearer auth, offset/cursor pagination, async tasks
   (waits for `success`/`failure`), `429` + `Retry-After`, exact-value record matching, protected records.
-- **Secrets stay on the server.** MySQL passwords are read from `wp-config.php` on DreamHost and
+- **Secrets stay on the server.** MySQL passwords are read from `wp-config.php` (or a Bedrock `.env`) on DreamHost and
   never leave it; the API key lives in a 0600 file or the macOS Keychain.
 - **Python 3.10+ standard library only.** Nothing to `pip install`.
 

@@ -2,7 +2,7 @@
 
 The REST API cannot see files or databases, so everything here runs over SSH as
 the DreamHost shell users already set up in ~/.ssh/config. Database passwords are
-read from wp-config.php *on the server* and never pass through this machine's
+read from wp-config.php (or a Bedrock .env) *on the server* and never pass through this machine's
 process list or the agent's context.
 """
 from __future__ import annotations
@@ -57,6 +57,19 @@ def du(p):
     except Exception: return None
 def wpconf(d):
     f = os.path.join(d, "wp-config.php")
+    env = os.path.join(d, ".env")
+    if not os.path.exists(f) and os.path.exists(env) and os.path.isdir(os.path.join(d, "web", "wp")):
+        vals = {}
+        for line in open(env, errors="replace"):
+            m = re.match(r"\s*(?:export\s+)?([A-Z_][A-Z0-9_]*)\s*=\s*['\"]?([^'\"\n]*)", line)
+            if m: vals[m.group(1)] = m.group(2)
+        ver = None
+        vf = os.path.join(d, "web", "wp", "wp-includes", "version.php")
+        if os.path.exists(vf):
+            m = re.search(r"\$wp_version\s*=\s*'([^']+)'", open(vf).read()); ver = m and m.group(1)
+        return {"db_name": vals.get("DB_NAME"), "db_user": vals.get("DB_USER"),
+                "db_host": vals.get("DB_HOST", "localhost"), "table_prefix": vals.get("DB_PREFIX", "wp_"),
+                "wp_version": ver, "layout": "bedrock"}
     if not os.path.exists(f): return None
     s = open(f, errors="replace").read()
     g = lambda k: (re.search(r"define\(\s*['\"]%s['\"]\s*,\s*['\"]([^'\"]*)" % k, s) or [None,None])[1]
@@ -96,16 +109,32 @@ def inventory(host: str) -> dict:
     return data
 
 
-# Runs remotely: reads DB creds from <site>/wp-config.php, then runs mysql/mysqldump
+# Runs remotely: reads DB creds from <site>/wp-config.php (or <site>/.env for Bedrock), then runs mysql/mysqldump
 # with the password in the environment (never on a command line, never sent back).
 _DB_RUNNER = r'''
 import os, re, sys, subprocess
 mode, site = sys.argv[1], sys.argv[2]
-s = open(os.path.join(os.path.expanduser("~"), site, "wp-config.php"), errors="replace").read()
-def g(k):
-    m = re.search(r"define\(\s*['\"]%s['\"]\s*,\s*(['\"])(.*?)\1\s*\)" % k, s)
-    if not m: sys.exit("missing %s in wp-config.php" % k)
-    return m.group(2)
+root = os.path.join(os.path.expanduser("~"), site)
+cfg = os.path.join(root, "wp-config.php")
+if os.path.exists(cfg):                      # classic WordPress
+    s = open(cfg, errors="replace").read()
+    def g(k):
+        m = re.search(r"define\(\s*['\"]%s['\"]\s*,\s*(['\"])(.*?)\1\s*\)" % k, s)
+        if not m: sys.exit("missing %s in wp-config.php" % k)
+        return m.group(2)
+else:                                        # Bedrock: creds in <site>/.env
+    vals = {}
+    for line in open(os.path.join(root, ".env"), errors="replace"):
+        m = re.match(r"\s*(?:export\s+)?([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$", line)
+        if not m: continue
+        v = m.group(2)
+        if len(v) >= 2 and v[0] in "'\"" and v[-1] == v[0]:
+            v = re.sub(r"\\(.)", r"\1", v[1:-1])
+        vals[m.group(1)] = v
+    def g(k):
+        if k == "DB_HOST" and k not in vals: return "localhost"
+        if k not in vals: sys.exit("missing %s in .env" % k)
+        return vals[k]
 env = dict(os.environ, MYSQL_PWD=g("DB_PASSWORD"))
 host, user, db = g("DB_HOST"), g("DB_USER"), g("DB_NAME")
 if mode == "dump":

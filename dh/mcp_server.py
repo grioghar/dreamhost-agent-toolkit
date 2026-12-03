@@ -46,7 +46,7 @@ TOOLS = [
     ("dh_inventory", "Build a full account inventory (API resources, DNS per website, and per-shell-user sites, "
      "WordPress installs, DB names, disk usage, crontabs). Saved to state/inventory-latest.json.",
      S(api=BOOL, ssh=BOOL, dns=BOOL)),
-    ("dh_db_query", "Run SQL against the MySQL DB a WordPress site uses (creds read from wp-config.php on the server). "
+    ("dh_db_query", "Run SQL against the MySQL DB a WordPress site uses (creds read on the server from wp-config.php, or .env for Bedrock sites). "
      "Non-read statements need confirm=true.",
      {**S(host=STR, site=STR, sql=STR, confirm=BOOL), "required": ["host", "site", "sql"]}),
     ("dh_db_dump", "mysqldump a WordPress site's DB to a local .sql.gz under state/backups/.",
