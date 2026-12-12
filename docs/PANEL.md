@@ -64,3 +64,5 @@ The Delete button raises a browser `confirm()`; browsers that auto-cancel it mak
   in crontab lines. Per-version php.ini overrides go in `~/.php/<ver>/phprc`.
 - **Logs:** `~/logs/<domain>/http/` and `~/logs/<domain>/https/` are separate; HTTPS traffic is in
   `https/access.log`.
+  `~/logs` itself is read-only for the shell user: a cron line that redirects there fails before its command
+  starts, with no log to show for it. Log to a file in `$HOME` instead.
